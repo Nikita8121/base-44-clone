@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "contracts:watch",
+      "type": "shell",
+      "command": "pnpm --filter @app/contracts dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "swc",
+        "pattern": {
+          "regexp": "^__never__$"
+        },
+        "background": {
+          "activeBegins": "^\\$ swc|swc src",
+          "activeEnds": "Watching for file changes"
+        }
+      }
+    },
+    {
+      "label": "web:dev",
+      "type": "shell",
+      "command": "pnpm --filter @app/web dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^__never__$"
+        },
+        "background": {
+          "activeBegins": "VITE",
+          "activeEnds": "Local:"
+        }
+      }
+    }
+  ]
+}

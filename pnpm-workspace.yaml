@@ -1,0 +1,11 @@
+packages:
+  - backend
+  - web
+  - packages/*
+
+# Dependencies allowed to run install scripts.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  '@swc/core': true

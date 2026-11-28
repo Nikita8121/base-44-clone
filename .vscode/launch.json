@@ -1,0 +1,46 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: Launch",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm --filter @app/backend dev:debug",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"],
+      "outFiles": [
+        "${workspaceFolder}/backend/dist/**/*.js",
+        "${workspaceFolder}/packages/contracts/dist/**/*.js"
+      ],
+      "autoAttachChildProcesses": true
+    },
+    {
+      "name": "Backend: Attach (9229)",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"],
+      "outFiles": [
+        "${workspaceFolder}/backend/dist/**/*.js",
+        "${workspaceFolder}/packages/contracts/dist/**/*.js"
+      ]
+    },
+    {
+      "name": "Web: Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/web",
+      "preLaunchTask": "web:dev"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack",
+      "configurations": ["Backend: Launch", "Web: Chrome"],
+      "preLaunchTask": "contracts:watch",
+      "stopAll": true
+    }
+  ]
+}

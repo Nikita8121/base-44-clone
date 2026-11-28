@@ -1,0 +1,42 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/infra/prisma/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  files     File[]
+}
+
+enum FileStatus {
+  PENDING
+  UPLOADED
+}
+
+model File {
+  id          String     @id @default(cuid())
+  /// Object key in the S3 bucket
+  key         String     @unique
+  filename    String
+  contentType String
+  size        Int?
+  status      FileStatus @default(PENDING)
+  /// Optional until auth is added
+  ownerId     String?
+  owner       User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ownerId])
+}
