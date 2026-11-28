@@ -3,12 +3,12 @@
 pnpm + Turborepo monorepo: **NestJS** (Prisma, Postgres, S3) · **React** (Vite, TanStack Query) · shared **Zod API contracts**.
 
 ```
-backend/              NestJS API
-  src/infra/          shared infrastructure: config, prisma, storage (S3)
-  src/common/         Nest helpers: @Contract/@Input, exception filter
-  src/modules/        app features: users, files, health
-  prisma/             schema + migrations
-web/                  Vite + React + TanStack Query
+backend/src/
+  infra/          config, cqrs, prisma, storage (technical services)
+  common/         @Contract/@Input decorators, exception filter
+  modules/<x>/    controllers/ models/ repositories/ commands/ queries/ + index.ts
+backend/prisma/   schema + migrations
+web/src/          FSD: app/ → pages/ → shared/
 packages/contracts/   Zod schemas + route contracts shared by backend and web
 packages/tsconfig/    shared tsconfig presets
 docker-compose.yml    Postgres 17 + MinIO (S3) for local development
@@ -36,6 +36,17 @@ pnpm dev                               # API http://localhost:3000 · web http:/
 
 A husky pre-commit hook runs ESLint + Prettier on staged files (lint-staged).
 
+## Architecture
+
+The rules live in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules), and ESLint enforces the important ones.
+
+- **Contracts first:** every route is defined in `packages/contracts`. The backend binds it with `@Contract` + `@Input`, and the web calls it with `call(route)`.
+- **Backend modules** use CQRS: controllers only dispatch commands and queries, handlers hold the business logic, and a module-private repository is the only code that touches Prisma. Other modules are imported only through their `index.ts`.
+- **Frontend** follows [Feature-Sliced Design](https://fsd.how): imports go down `app → pages → features → entities → shared`, and slices are imported only through their `index.ts`.
+- **Transactions** are intentionally not designed yet.
+
+Claude Code skills: `backend-feature` (add an endpoint or module end to end) and `feature-sliced-design`, which was installed with the `skills` CLI into `.agents/` and is symlinked into `.claude/skills/`.
+
 ## API contracts
 
 A route is declared once in `packages/contracts`:
@@ -56,11 +67,13 @@ export const usersContract = defineContract({
 ```ts
 @Controller()
 export class UsersController {
+  constructor(private readonly queryBus: QueryBus) {}
+
   @Contract(c.getById)
   getById(
     @Input() { params }: RouteInput<typeof c.getById>,
   ): Promise<RouteOutput<typeof c.getById>> {
-    return this.users.getById(params.id);
+    return this.queryBus.execute(new GetUserByIdQuery(params.id));
   }
 }
 ```
@@ -76,8 +89,8 @@ Errors always have the shape `ApiError { statusCode, message, details? }`.
 ### Adding an endpoint
 
 1. Add a route to a contract in `packages/contracts/src/*.ts` (register new domains in `index.ts`).
-2. Implement it in a controller under `backend/src/modules/<feature>/` with `@Contract` + `@Input`.
-3. Call it from `web/src/api/<feature>.ts` with `call(...)`, wrapped in a TanStack Query hook.
+2. Add a command or query + handler, the repository methods, and a controller method (`@Contract` + `@Input` → `bus.execute`) in `backend/src/modules/<feature>/`. The `backend-feature` skill walks through it.
+3. Call it from the page's `api/` segment (`web/src/pages/<page>/api/`) with `call(...)`, wrapped in a TanStack Query hook.
 
 ## Files / uploads
 
@@ -87,7 +100,7 @@ The bytes go straight from the browser to S3 and never pass through the API:
 2. The browser `PUT`s the file to that URL.
 3. `POST /files/:id/complete` checks that the object exists in S3 and marks the row `UPLOADED`.
 
-`infra/storage` is a plain S3 wrapper. `modules/files` owns the DB records and the upload rules. TODO: a scheduled cleanup of stale `PENDING` uploads.
+`infra/storage` is a plain S3 wrapper. `modules/files` owns the DB records and the upload rules (commands `CreateFileUpload`, `CompleteFileUpload`, `DeleteFile`). TODO: a scheduled cleanup of stale `PENDING` uploads.
 
 ## Debugging (VS Code / Cursor)
 

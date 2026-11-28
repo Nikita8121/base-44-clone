@@ -8,7 +8,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
-import { AppConfig } from '../config/app-config.module';
+import { AppConfig } from '../config';
 
 export interface ObjectInfo {
   size: number;

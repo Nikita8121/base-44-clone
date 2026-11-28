@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { FilesController } from './files.controller';
-import { FilesService } from './files.service';
+import { FILES_COMMAND_HANDLERS } from './commands';
+import { FILES_CONTROLLERS } from './controllers';
+import { FILES_QUERY_HANDLERS } from './queries';
+import { FILES_REPOSITORIES } from './repositories';
 
 @Module({
-  controllers: [FilesController],
-  providers: [FilesService],
-  exports: [FilesService],
+  controllers: [...FILES_CONTROLLERS],
+  providers: [...FILES_REPOSITORIES, ...FILES_COMMAND_HANDLERS, ...FILES_QUERY_HANDLERS],
 })
 export class FilesModule {}

@@ -7,3 +7,4 @@ dist
 coverage
 .DS_Store
 backend/src/infra/prisma/generated
+31-esim-game-api-master/
