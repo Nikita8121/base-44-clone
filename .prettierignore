@@ -1,6 +1,6 @@
 pnpm-lock.yaml
 dist
-backend/src/infra/prisma/generated
+apps/backend/src/infra/prisma/generated
 .agents
 skills-lock.json
 31-esim-game-api-master

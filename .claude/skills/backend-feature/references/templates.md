@@ -1,6 +1,6 @@
 # Templates
 
-These templates use a `projects` module as the example. Replace `project` / `Project` / `PROJECTS` with your own names. Paths are relative to `backend/src/modules/projects/` unless stated otherwise.
+These templates use a `projects` module as the example. Replace `project` / `Project` / `PROJECTS` with your own names. Paths are relative to `apps/backend/src/modules/projects/` unless stated otherwise.
 
 ## Contract — `packages/contracts/src/projects.ts`
 
@@ -248,7 +248,7 @@ constructor(private readonly queryBus: QueryBus) {}
 const owner = await this.queryBus.execute(new GetUserByIdQuery(ownerId)); // typed as User
 ```
 
-## Web hook — `web/src/pages/projects/api/projects.ts`
+## Web hook — `apps/web/src/pages/projects/api/projects.ts`
 
 ```ts
 import { contract, type CreateProject } from '@app/contracts';

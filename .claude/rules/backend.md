@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'backend/**'
+  - 'apps/backend/**'
 ---
 
 # Backend architecture

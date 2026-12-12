@@ -11,12 +11,12 @@ pnpm + Turborepo monorepo: NestJS 12 API (CQRS, Prisma 7, Postgres, S3/MinIO) ·
 ## Layout
 
 ```
-backend/src/
+apps/backend/src/
   infra/        config, cqrs, prisma, storage — technical services, no business logic
   common/       @Contract/@Input decorators, exception filter
   modules/<x>/  features: controllers/ models/ repositories/ commands/ queries/ + index.ts
 packages/contracts/   Zod schemas + route contracts shared by backend and web
-web/src/              FSD: app/ → pages/ → (features/ → entities/) → shared/
+apps/web/src/         FSD: app/ → pages/ → (features/ → entities/) → shared/
 ```
 
 ## Commands
@@ -24,7 +24,7 @@ web/src/              FSD: app/ → pages/ → (features/ → entities/) → sha
 ```bash
 pnpm db:up              # Postgres + MinIO in Docker
 pnpm dev                # all apps (API :3000, web :5173)
-pnpm db:migrate         # after editing backend/prisma/schema.prisma
+pnpm db:migrate         # after editing apps/backend/prisma/schema.prisma
 pnpm typecheck && pnpm lint && pnpm build   # run before saying work is done
 ```
 
@@ -42,8 +42,8 @@ Rules 2–4 are enforced by ESLint (`eslint.config.js`); fix the code, never dis
 
 ## Where details live
 
-- `.claude/rules/backend.md` — module shape, CQRS, repositories (loads for `backend/**`)
+- `.claude/rules/backend.md` — module shape, CQRS, repositories (loads for `apps/backend/**`)
 - `.claude/rules/contracts.md` — contract conventions (loads for contracts, controllers, web api)
-- `.claude/rules/frontend.md` — FSD essentials (loads for `web/**`)
+- `.claude/rules/frontend.md` — FSD essentials (loads for `apps/web/**`)
 - Skill `backend-feature` — step-by-step: add an endpoint or a module, end to end
 - Skill `feature-sliced-design` — where frontend code belongs (installed via `skills` CLI in `.agents/`, symlinked)

@@ -26,6 +26,7 @@ A Base44-like platform for "vibe-coded" apps: a user describes an app in plain l
 - 2026-11-28 — Backend: simple CQRS modules (controllers/models/repositories/commands/queries); repositories are private to their module
 - 2026-11-28 — Frontend: Feature-Sliced Design
 - 2026-11-28 — Transactions: not designed yet; brainstorm when a feature first needs one
+- 2026-12-12 — Layout: deployable apps in `apps/` (backend, web), shared libs in `packages/`
 
 ## Open questions
 

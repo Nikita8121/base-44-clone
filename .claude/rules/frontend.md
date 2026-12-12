@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'web/**'
+  - 'apps/web/**'
 ---
 
 # Frontend architecture (Feature-Sliced Design)
@@ -10,7 +10,7 @@ For any "where does this code go?" decision, load the `feature-sliced-design` sk
 ## Layers
 
 ```
-web/src/
+apps/web/src/
 ├─ app/       providers, global styles, app shell (no slices)
 ├─ pages/     one slice per page: pages/<name>/{index.ts, ui/, api/, model/}
 ├─ features/  only once a user action is reused by several pages

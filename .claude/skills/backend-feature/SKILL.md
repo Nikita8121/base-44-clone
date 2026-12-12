@@ -13,7 +13,7 @@ description: >
 
 # Add a backend feature (end to end)
 
-Read `.claude/rules/backend.md` and `.claude/rules/contracts.md` first if they are not already loaded. Copy-paste templates are in `references/templates.md`. The live examples to copy from are `backend/src/modules/users` (simple CRUD) and `backend/src/modules/files` (uses an infra service).
+Read `.claude/rules/backend.md` and `.claude/rules/contracts.md` first if they are not already loaded. Copy-paste templates are in `references/templates.md`. The live examples to copy from are `apps/backend/src/modules/users` (simple CRUD) and `apps/backend/src/modules/files` (uses an infra service).
 
 ## 0. Decide
 
@@ -30,10 +30,10 @@ Read `.claude/rules/backend.md` and `.claude/rules/contracts.md` first if they a
 
 ## 2. Database (only if the schema changes)
 
-1. Edit `backend/prisma/schema.prisma`.
+1. Edit `apps/backend/prisma/schema.prisma`.
 2. Run `pnpm db:migrate --name <what-changed>`, which also regenerates the client.
 
-## 3. Module files — `backend/src/modules/<module>/`
+## 3. Module files — `apps/backend/src/modules/<module>/`
 
 Follow this order. Each step has a template in `references/templates.md`.
 
@@ -46,11 +46,11 @@ Follow this order. Each step has a template in `references/templates.md`.
 4. **controllers/** — add a method with `@Contract(contract.<domain>.<route>)` + `@Input()` whose body is a single `bus.execute(new XCommand(...))`.
 5. **index.ts** (module root) — export the command/query only if another module needs it.
 
-For a **new module**, also create `<module>.module.ts` that spreads the four arrays, then add the module to `imports` in `backend/src/app.module.ts` (under `// features`).
+For a **new module**, also create `<module>.module.ts` that spreads the four arrays, then add the module to `imports` in `apps/backend/src/app.module.ts` (under `// features`).
 
 ## 4. Web
 
-1. Put the hook in the page that uses it: `web/src/pages/<page>/api/<domain>.ts`. Use `useQuery` / `useMutation` around `call(contract.<domain>.<route>, { params, query, body })`.
+1. Put the hook in the page that uses it: `apps/web/src/pages/<page>/api/<domain>.ts`. Use `useQuery` / `useMutation` around `call(contract.<domain>.<route>, { params, query, body })`.
 2. Mutations invalidate the related query keys.
 3. If several slices need the hook, move it to `shared/api` (see the `feature-sliced-design` skill).
 

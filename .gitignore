@@ -6,5 +6,8 @@ dist
 .env.local
 coverage
 .DS_Store
-backend/src/infra/prisma/generated
+apps/backend/src/infra/prisma/generated
 31-esim-game-api-master/
+
+# Claude Code worktrees
+.claude/worktrees/

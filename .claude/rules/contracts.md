@@ -1,8 +1,8 @@
 ---
 paths:
   - 'packages/contracts/**'
-  - 'backend/src/modules/*/controllers/**'
-  - 'web/src/**/api/**'
+  - 'apps/backend/src/modules/*/controllers/**'
+  - 'apps/web/src/**/api/**'
 ---
 
 # API contracts

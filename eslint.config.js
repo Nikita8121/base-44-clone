@@ -33,7 +33,7 @@ const nestRouteDecorators = {
 const index = { fileInternalPath: 'index.{ts,tsx}' };
 
 const boundariesConfig = {
-  files: ['backend/src/**/*.ts', 'web/src/**/*.{ts,tsx}'],
+  files: ['apps/backend/src/**/*.ts', 'apps/web/src/**/*.{ts,tsx}'],
   plugins: { boundaries },
   settings: {
     'boundaries/root-path': import.meta.dirname,
@@ -42,7 +42,11 @@ const boundariesConfig = {
       typescript: {
         alwaysTryTypes: true,
         noWarnOnMultipleProjects: true,
-        project: ['backend/tsconfig.json', 'web/tsconfig.json', 'packages/contracts/tsconfig.json'],
+        project: [
+          'apps/backend/tsconfig.json',
+          'apps/web/tsconfig.json',
+          'packages/contracts/tsconfig.json',
+        ],
       },
     },
     'boundaries/elements': [
@@ -50,35 +54,45 @@ const boundariesConfig = {
       // backend
       {
         type: 'be-module',
-        pattern: 'backend/src/modules/*',
+        pattern: 'apps/backend/src/modules/*',
         partialMatch: false,
         capture: ['name'],
       },
-      { type: 'be-infra', pattern: 'backend/src/infra/*', partialMatch: false, capture: ['name'] },
+      {
+        type: 'be-infra',
+        pattern: 'apps/backend/src/infra/*',
+        partialMatch: false,
+        capture: ['name'],
+      },
       {
         type: 'be-common',
-        pattern: 'backend/src/common/*',
+        pattern: 'apps/backend/src/common/*',
         partialMatch: false,
         capture: ['name'],
       },
       // web (Feature-Sliced Design)
-      { type: 'fsd-app', pattern: 'web/src/app', partialMatch: false },
-      { type: 'fsd-pages', pattern: 'web/src/pages/*', partialMatch: false, capture: ['slice'] },
+      { type: 'fsd-app', pattern: 'apps/web/src/app', partialMatch: false },
+      {
+        type: 'fsd-pages',
+        pattern: 'apps/web/src/pages/*',
+        partialMatch: false,
+        capture: ['slice'],
+      },
       {
         type: 'fsd-features',
-        pattern: 'web/src/features/*',
+        pattern: 'apps/web/src/features/*',
         partialMatch: false,
         capture: ['slice'],
       },
       {
         type: 'fsd-entities',
-        pattern: 'web/src/entities/*',
+        pattern: 'apps/web/src/entities/*',
         partialMatch: false,
         capture: ['slice'],
       },
       {
         type: 'fsd-shared',
-        pattern: 'web/src/shared/*',
+        pattern: 'apps/web/src/shared/*',
         partialMatch: false,
         capture: ['segment'],
       },
@@ -152,7 +166,7 @@ export default defineConfig(
     '**/node_modules/**',
     '**/.turbo/**',
     '**/coverage/**',
-    'backend/src/infra/prisma/generated/**',
+    'apps/backend/src/infra/prisma/generated/**',
     '31-esim-game-api-master/**',
   ]),
 
@@ -188,7 +202,7 @@ export default defineConfig(
   // Backend: Nest DI relies on runtime class imports — `consistent-type-imports`
   // would turn injected classes into type-only imports and break emitDecoratorMetadata.
   {
-    files: ['backend/**/*.ts'],
+    files: ['apps/backend/**/*.ts'],
     languageOptions: { globals: globals.node },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'off',
@@ -197,7 +211,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['backend/src/modules/**/*.ts'],
+    files: ['apps/backend/src/modules/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -206,11 +220,11 @@ export default defineConfig(
     },
   },
   {
-    files: ['backend/src/modules/*/repositories/**/*.ts'],
+    files: ['apps/backend/src/modules/*/repositories/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [noGeneratedPrisma] }] },
   },
   {
-    files: ['backend/src/modules/*/controllers/**/*.ts'],
+    files: ['apps/backend/src/modules/*/controllers/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -222,7 +236,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['backend/src/infra/prisma/**/*.ts'],
+    files: ['apps/backend/src/infra/prisma/**/*.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
 
@@ -234,7 +248,7 @@ export default defineConfig(
   },
 
   {
-    files: ['web/**/*.{ts,tsx}'],
+    files: ['apps/web/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
   },

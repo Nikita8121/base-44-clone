@@ -3,12 +3,12 @@
 pnpm + Turborepo monorepo: **NestJS** (Prisma, Postgres, S3) · **React** (Vite, TanStack Query) · shared **Zod API contracts**.
 
 ```
-backend/src/
+apps/backend/src/
   infra/          config, cqrs, prisma, storage (technical services)
   common/         @Contract/@Input decorators, exception filter
   modules/<x>/    controllers/ models/ repositories/ commands/ queries/ + index.ts
-backend/prisma/   schema + migrations
-web/src/          FSD: app/ → pages/ → shared/
+apps/backend/prisma/  schema + migrations
+apps/web/src/         FSD: app/ → pages/ → shared/
 packages/contracts/   Zod schemas + route contracts shared by backend and web
 packages/tsconfig/    shared tsconfig presets
 docker-compose.yml    Postgres 17 + MinIO (S3) for local development
@@ -20,7 +20,7 @@ Requires Node ≥ 24, Docker, and pnpm 12 (`npm i -g pnpm@12`, or `corepack enab
 
 ```bash
 pnpm install
-cp .env.example backend/.env           # then: echo "VITE_API_URL=http://localhost:3000" > web/.env
+cp .env.example apps/backend/.env           # then: echo "VITE_API_URL=http://localhost:3000" > apps/web/.env
 pnpm db:up                             # postgres :5432, minio :9000 (S3) / :9001 (console, minioadmin/minioadmin)
 pnpm db:migrate                        # apply Prisma migrations
 pnpm dev                               # API http://localhost:3000 · web http://localhost:5173
@@ -89,8 +89,8 @@ Errors always have the shape `ApiError { statusCode, message, details? }`.
 ### Adding an endpoint
 
 1. Add a route to a contract in `packages/contracts/src/*.ts` (register new domains in `index.ts`).
-2. Add a command or query + handler, the repository methods, and a controller method (`@Contract` + `@Input` → `bus.execute`) in `backend/src/modules/<feature>/`. The `backend-feature` skill walks through it.
-3. Call it from the page's `api/` segment (`web/src/pages/<page>/api/`) with `call(...)`, wrapped in a TanStack Query hook.
+2. Add a command or query + handler, the repository methods, and a controller method (`@Contract` + `@Input` → `bus.execute`) in `apps/backend/src/modules/<feature>/`. The `backend-feature` skill walks through it.
+3. Call it from the page's `api/` segment (`apps/web/src/pages/<page>/api/`) with `call(...)`, wrapped in a TanStack Query hook.
 
 ## Files / uploads
 
@@ -115,5 +115,5 @@ Launch configurations in `.vscode/launch.json`:
 
 - Nest 12 is ESM-only, so the whole repo is ESM. Write imports **without** `.js` extensions: SWC adds them at build time (`resolveFully` in `.swcrc`), and `tsc` is used only for type checking (`moduleResolution: bundler`).
 - `@app/contracts` points `types` at its `src/`, so type changes show up in other packages without a rebuild. SWC compiles `dist/` for the backend's runtime.
-- Prisma 7 uses `prisma.config.ts` and the `@prisma/adapter-pg` driver adapter. The client is generated into `backend/src/infra/prisma/generated` (gitignored; `turbo` runs `db:generate` before build/dev). Import `PrismaService`, model types and enums from `infra/prisma`; ESLint blocks direct imports of `generated/`.
+- Prisma 7 uses `prisma.config.ts` and the `@prisma/adapter-pg` driver adapter. The client is generated into `apps/backend/src/infra/prisma/generated` (gitignored; `turbo` runs `db:generate` before build/dev). Import `PrismaService`, model types and enums from `infra/prisma`; ESLint blocks direct imports of `generated/`.
 - MinIO no longer publishes images to Docker Hub, so compose uses `cgr.dev/chainguard/minio`.

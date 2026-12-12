@@ -1,6 +1,5 @@
 packages:
-  - backend
-  - web
+  - apps/*
   - packages/*
 
 # Dependencies allowed to run install scripts.

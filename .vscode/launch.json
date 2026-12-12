@@ -9,7 +9,7 @@
       "cwd": "${workspaceFolder}",
       "skipFiles": ["<node_internals>/**"],
       "outFiles": [
-        "${workspaceFolder}/backend/dist/**/*.js",
+        "${workspaceFolder}/apps/backend/dist/**/*.js",
         "${workspaceFolder}/packages/contracts/dist/**/*.js"
       ],
       "autoAttachChildProcesses": true
@@ -22,7 +22,7 @@
       "restart": true,
       "skipFiles": ["<node_internals>/**"],
       "outFiles": [
-        "${workspaceFolder}/backend/dist/**/*.js",
+        "${workspaceFolder}/apps/backend/dist/**/*.js",
         "${workspaceFolder}/packages/contracts/dist/**/*.js"
       ]
     },
@@ -31,7 +31,7 @@
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:5173",
-      "webRoot": "${workspaceFolder}/web",
+      "webRoot": "${workspaceFolder}/apps/web",
       "preLaunchTask": "web:dev"
     }
   ],
