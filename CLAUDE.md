@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+@PRODUCT.md
+
+**Keep `PRODUCT.md` current:** when we decide, start or finish something about the product, update it in the same change (Features, Decisions or Open questions). Use one short line per item and keep the file small. If a request conflicts with a recorded decision, or touches an open question, ask before going ahead.
+
+## Codebase
+
 pnpm + Turborepo monorepo: NestJS 12 API (CQRS, Prisma 7, Postgres, S3/MinIO) · React 19 (Vite, TanStack Query, FSD) · shared Zod API contracts. Everything is ESM.
 
 ## Layout
