@@ -8,7 +8,7 @@ apps/backend/src/
   common/         @Contract/@Input decorators, exception filter
   modules/<x>/    controllers/ entities/ repositories/ commands/ queries/ + index.ts
 apps/backend/prisma/  schema + migrations
-apps/web/src/         FSD: app/ → pages/ → shared/
+apps/web/src/         FSD: app/ (router, layouts) → pages/ → shared/ (api, auth, ui)
 packages/contracts/   Zod schemas + route contracts shared by backend and web
 packages/tsconfig/    shared tsconfig presets
 docker-compose.yml    Postgres 17 + MinIO (S3) for local development
@@ -42,7 +42,7 @@ The rules live in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules)
 
 - **Contracts first:** every route is defined in `packages/contracts`. The backend binds it with `@Contract` + `@Input`, and the web calls it with `call(route)`.
 - **Backend modules** use CQRS: controllers only dispatch commands and queries, handlers hold the business logic, and a module-private repository is the only code that touches Prisma. Other modules are imported only through their `index.ts`.
-- **Frontend** follows [Feature-Sliced Design](https://fsd.how): imports go down `app → pages → features → entities → shared`, and slices are imported only through their `index.ts`.
+- **Frontend** follows [Feature-Sliced Design](https://fsd.how): imports go down `app → pages → features → entities → shared`, and slices are imported only through their `index.ts`. Routes live in `app/router.tsx` (TanStack Router), UI components in `shared/ui` (Tailwind + Headless UI), and forms use React Hook Form with the contract schemas.
 - **Transactions:** `@Transactional()` on a command handler (`@nestjs-cls/transactional`); repositories query through `PrismaTx`.
 - **Soft delete only:** every model has `deletedAt`. A Prisma extension turns `delete` into setting it and hides deleted rows from reads.
 - **Auth:** a 30-day JWT in an httpOnly `access_token` cookie. Every route requires it unless marked `@Public()`.

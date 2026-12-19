@@ -47,6 +47,8 @@ export async function call<R extends RouteContract>(
   }
 
   const res = await fetch(url, {
+    // Send and receive the httpOnly session cookie (the API is on another origin).
+    credentials: 'include',
     ...init,
     method: route.method,
     headers: {

@@ -4,18 +4,18 @@ import { defineContract, defineRoute } from './core';
 import { UserSchema } from './users';
 import { UserWorkspaceSchema } from './workspaces';
 
-const EmailSchema = z.string().trim().toLowerCase().pipe(z.email());
+const EmailSchema = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address'));
 
 export const SignUpSchema = z.object({
-  name: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1, 'Enter your name').max(100, 'Use at most 100 characters'),
   email: EmailSchema,
-  password: z.string().min(8).max(128),
+  password: z.string().min(8, 'Use at least 8 characters').max(128, 'Use at most 128 characters'),
 });
 export type SignUp = z.infer<typeof SignUpSchema>;
 
 export const SignInSchema = z.object({
   email: EmailSchema,
-  password: z.string().min(1).max(128),
+  password: z.string().min(1, 'Enter your password').max(128),
 });
 export type SignIn = z.infer<typeof SignInSchema>;
 

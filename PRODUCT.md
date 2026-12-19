@@ -27,6 +27,7 @@ A Base44-like platform for "vibe-coded" apps: a user describes an app in plain l
 - 2026-11-21 — Stack: NestJS + Prisma/Postgres + S3 (MinIO locally) · React + Vite · Zod contracts shared via `packages/contracts`
 - 2026-11-28 — Backend: simple CQRS modules (controllers/models/repositories/commands/queries); repositories are private to their module
 - 2026-11-28 — Frontend: Feature-Sliced Design
+- 2026-12-19 — Frontend stack: TanStack Router (code-based routes), Tailwind v4 + Headless UI (all components in `shared/ui`), React Hook Form + contract Zod schemas; Apple-like visual style
 - 2026-12-12 — Transactions: `@nestjs-cls/transactional` — `@Transactional()` on a handler; repositories use `PrismaTx`
 - 2026-12-12 — Auth: email + password (scrypt), stateless JWT (30 days) in httpOnly `access_token` cookie; every route needs auth unless `@Public()`
 - 2026-12-12 — Workspaces: sign-up creates "<Full name>'s workspace" with the user as ADMIN; workspace names can't be changed for now

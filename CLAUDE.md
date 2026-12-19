@@ -6,7 +6,7 @@
 
 ## Codebase
 
-pnpm + Turborepo monorepo: NestJS 12 API (CQRS, Prisma 7, Postgres, S3/MinIO) · React 19 (Vite, TanStack Query, FSD) · shared Zod API contracts. Everything is ESM.
+pnpm + Turborepo monorepo: NestJS 12 API (CQRS, Prisma 7, Postgres, S3/MinIO) · React 19 (Vite, TanStack Query + Router, Tailwind + Headless UI, React Hook Form, FSD) · shared Zod API contracts. Everything is ESM.
 
 ## Layout
 
