@@ -23,8 +23,8 @@ const METHODS: Record<HttpMethod, RequestMethod> = {
  * response serializer. Use on controllers declared with `@Controller()` (no prefix).
  *
  * @example
- *   @Contract(contract.users.create)
- *   create(@Input() { body }: RouteInput<typeof contract.users.create>) { ... }
+ *   @Contract(contract.auth.signUp)
+ *   create(@Input() { body }: RouteInput<typeof contract.auth.signUp>) { ... }
  */
 export const Contract = (route: RouteContract) =>
   applyDecorators(

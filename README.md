@@ -6,7 +6,7 @@ pnpm + Turborepo monorepo: **NestJS** (Prisma, Postgres, S3) · **React** (Vite,
 apps/backend/src/
   infra/          config, cqrs, prisma, storage (technical services)
   common/         @Contract/@Input decorators, exception filter
-  modules/<x>/    controllers/ models/ repositories/ commands/ queries/ + index.ts
+  modules/<x>/    controllers/ entities/ repositories/ commands/ queries/ + index.ts
 apps/backend/prisma/  schema + migrations
 apps/web/src/         FSD: app/ → pages/ → shared/
 packages/contracts/   Zod schemas + route contracts shared by backend and web
@@ -43,7 +43,9 @@ The rules live in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules)
 - **Contracts first:** every route is defined in `packages/contracts`. The backend binds it with `@Contract` + `@Input`, and the web calls it with `call(route)`.
 - **Backend modules** use CQRS: controllers only dispatch commands and queries, handlers hold the business logic, and a module-private repository is the only code that touches Prisma. Other modules are imported only through their `index.ts`.
 - **Frontend** follows [Feature-Sliced Design](https://fsd.how): imports go down `app → pages → features → entities → shared`, and slices are imported only through their `index.ts`.
-- **Transactions** are intentionally not designed yet.
+- **Transactions:** `@Transactional()` on a command handler (`@nestjs-cls/transactional`); repositories query through `PrismaTx`.
+- **Soft delete only:** every model has `deletedAt`. A Prisma extension turns `delete` into setting it and hides deleted rows from reads.
+- **Auth:** a 30-day JWT in an httpOnly `access_token` cookie. Every route requires it unless marked `@Public()`.
 
 Claude Code skills: `backend-feature` (add an endpoint or module end to end) and `feature-sliced-design`, which was installed with the `skills` CLI into `.agents/` and is symlinked into `.claude/skills/`.
 
@@ -115,5 +117,5 @@ Launch configurations in `.vscode/launch.json`:
 
 - Nest 12 is ESM-only, so the whole repo is ESM. Write imports **without** `.js` extensions: SWC adds them at build time (`resolveFully` in `.swcrc`), and `tsc` is used only for type checking (`moduleResolution: bundler`).
 - `@app/contracts` points `types` at its `src/`, so type changes show up in other packages without a rebuild. SWC compiles `dist/` for the backend's runtime.
-- Prisma 7 uses `prisma.config.ts` and the `@prisma/adapter-pg` driver adapter. The client is generated into `apps/backend/src/infra/prisma/generated` (gitignored; `turbo` runs `db:generate` before build/dev). Import `PrismaService`, model types and enums from `infra/prisma`; ESLint blocks direct imports of `generated/`.
+- Prisma 7 uses `prisma.config.ts` and the `@prisma/adapter-pg` driver adapter. The client is generated into `apps/backend/src/infra/prisma/generated` (gitignored; `turbo` runs `db:generate` before build/dev). Import `PrismaTx`, `Transactional`, model types and enums from `infra/prisma`; ESLint blocks direct imports of `generated/`.
 - MinIO no longer publishes images to Docker Hub, so compose uses `cgr.dev/chainguard/minio`.

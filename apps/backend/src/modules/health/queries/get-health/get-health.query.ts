@@ -1,4 +1,8 @@
 import { Query } from '@nestjs/cqrs';
-import type { HealthStatus } from '../../models';
+
+export interface HealthStatus {
+  status: 'ok';
+  db: 'up' | 'down';
+}
 
 export class GetHealthQuery extends Query<HealthStatus> {}

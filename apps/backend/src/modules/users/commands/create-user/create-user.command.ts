@@ -1,8 +1,15 @@
 import { Command } from '@nestjs/cqrs';
-import type { CreateUserData, User } from '../../models';
+import type { IUser } from '../../entities';
 
-export class CreateUserCommand extends Command<User> {
-  constructor(public readonly data: CreateUserData) {
+export interface CreateUserInput {
+  email: string;
+  name: string;
+  /** Plain password: hashed by the entity. */
+  password: string;
+}
+
+export class CreateUserCommand extends Command<IUser> {
+  constructor(public readonly data: CreateUserInput) {
     super();
   }
 }

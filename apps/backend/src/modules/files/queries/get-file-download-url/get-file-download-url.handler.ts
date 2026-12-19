@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { StorageService } from '../../../../infra/storage';
+import { StorageService } from '@/infra/storage';
 import { FilesRepository } from '../../repositories';
 import { GetFileDownloadUrlQuery } from './get-file-download-url.query';
 

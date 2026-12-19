@@ -6,7 +6,8 @@
     "transform": { "legacyDecorator": true, "decoratorMetadata": true },
     "target": "es2023",
     "keepClassNames": true,
-    "baseUrl": "./src"
+    "baseUrl": "./src",
+    "paths": { "@/*": ["./*"] }
   },
   "module": { "type": "es6", "resolveFully": true }
 }

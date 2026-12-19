@@ -1,7 +1,6 @@
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { DatabaseHealth } from '../../../../infra/prisma';
-import type { HealthStatus } from '../../models';
-import { GetHealthQuery } from './get-health.query';
+import { DatabaseHealth } from '@/infra/prisma';
+import { GetHealthQuery, type HealthStatus } from './get-health.query';
 
 @QueryHandler(GetHealthQuery)
 export class GetHealthHandler implements IQueryHandler<GetHealthQuery> {

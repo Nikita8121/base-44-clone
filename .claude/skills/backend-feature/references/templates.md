@@ -10,7 +10,7 @@ import { DateSchema, IdParamsSchema } from './common';
 import { defineContract, defineRoute } from './core';
 
 export const ProjectSchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
   name: z.string(),
   createdAt: DateSchema,
 });
@@ -19,17 +19,20 @@ export type Project = z.infer<typeof ProjectSchema>;
 export const CreateProjectSchema = z.object({ name: z.string().trim().min(1).max(100) });
 export type CreateProject = z.infer<typeof CreateProjectSchema>;
 
+/** Every route of this contract starts with this path. */
+const BASE_PATH = '/projects';
+
 export const projectsContract = defineContract({
-  list: defineRoute({ method: 'GET', path: '/projects', response: z.array(ProjectSchema) }),
+  list: defineRoute({ method: 'GET', path: BASE_PATH, response: z.array(ProjectSchema) }),
   getById: defineRoute({
     method: 'GET',
-    path: '/projects/:id',
+    path: `${BASE_PATH}/:id`,
     params: IdParamsSchema,
     response: ProjectSchema,
   }),
   create: defineRoute({
     method: 'POST',
-    path: '/projects',
+    path: BASE_PATH,
     body: CreateProjectSchema,
     response: ProjectSchema,
   }),
@@ -38,53 +41,109 @@ export const projectsContract = defineContract({
 
 Then in `packages/contracts/src/index.ts`: `export * from './projects';` and `projects: projectsContract` inside `contract`.
 
-## models/project.model.ts
+## Prisma model — `apps/backend/prisma/schema.prisma`
+
+```prisma
+model Project {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+```
+
+## entities/project.entity.ts
 
 ```ts
-export interface Project {
+import { v7 as uuidv7 } from 'uuid';
+import type { ProjectModel } from '@/infra/prisma';
+
+/** What other modules see. */
+export interface IProject {
   id: string;
   name: string;
   createdAt: Date;
 }
 
-export interface CreateProjectData {
+export class ProjectEntity implements IProject {
+  readonly id: string;
   name: string;
+  readonly createdAt: Date;
+
+  private constructor(props: IProject) {
+    this.id = props.id;
+    this.name = props.name;
+    this.createdAt = props.createdAt;
+  }
+
+  // ---- creation
+
+  static create(input: { name: string }): ProjectEntity {
+    return new ProjectEntity({ id: uuidv7(), name: input.name, createdAt: new Date() });
+  }
+
+  // ---- business logic
+
+  rename(name: string): void {
+    this.name = name;
+  }
+
+  // ---- mapping (Prisma row ⇄ entity), used by the repository only
+
+  static fromModel(row: ProjectModel): ProjectEntity {
+    return new ProjectEntity(row);
+  }
+
+  toModel(): IProject {
+    return { id: this.id, name: this.name, createdAt: this.createdAt };
+  }
 }
 ```
 
-`models/index.ts`:
+If the entity holds more than its interface (a secret, internal state), give the constructor a private `ProjectProps extends IProject` type, and keep secrets in `#fields` (see `users/entities/user.entity.ts`).
+
+`entities/index.ts`:
 
 ```ts
-export type { CreateProjectData, Project } from './project.model';
+export { type IProject, ProjectEntity } from './project.entity';
 ```
 
 ## repositories/projects.repository.ts
 
 ```ts
 import { Injectable } from '@nestjs/common';
-import { PrismaService, type ProjectModel } from '../../../infra/prisma';
-import type { CreateProjectData, Project } from '../models';
+import { PrismaTx } from '@/infra/prisma';
+import { ProjectEntity } from '../entities';
 
+// `this.db.tx` joins the active @Transactional() transaction, if any.
+// Soft delete is automatic (Prisma extension): `delete` sets `deletedAt`,
+// and reads never see deleted rows.
 @Injectable()
 export class ProjectsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly db: PrismaTx) {}
 
-  async findById(id: string): Promise<Project | null> {
-    const row = await this.prisma.project.findUnique({ where: { id } });
-    return row ? toProject(row) : null;
+  async findById(id: string): Promise<ProjectEntity | null> {
+    const row = await this.db.tx.project.findUnique({ where: { id } });
+    return row ? ProjectEntity.fromModel(row) : null;
   }
 
-  async create(data: CreateProjectData): Promise<Project> {
-    return toProject(await this.prisma.project.create({ data }));
+  async create(project: ProjectEntity): Promise<ProjectEntity> {
+    return ProjectEntity.fromModel(await this.db.tx.project.create({ data: project.toModel() }));
+  }
+
+  async update(project: ProjectEntity): Promise<ProjectEntity> {
+    const { id, ...data } = project.toModel();
+    return ProjectEntity.fromModel(await this.db.tx.project.update({ where: { id }, data }));
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.tx.project.delete({ where: { id } });
   }
 }
-
-const toProject = (row: ProjectModel): Project => ({
-  id: row.id,
-  name: row.name,
-  createdAt: row.createdAt,
-});
 ```
+
+Add only the methods something uses. Types only the repository needs go in `repositories/projects.repository.types.ts`.
 
 `repositories/index.ts`:
 
@@ -100,10 +159,14 @@ export const PROJECTS_REPOSITORIES = [ProjectsRepository];
 
 ```ts
 import { Command } from '@nestjs/cqrs';
-import type { CreateProjectData, Project } from '../../models';
+import type { IProject } from '../../entities';
 
-export class CreateProjectCommand extends Command<Project> {
-  constructor(public readonly data: CreateProjectData) {
+export interface CreateProjectInput {
+  name: string;
+}
+
+export class CreateProjectCommand extends Command<IProject> {
+  constructor(public readonly data: CreateProjectInput) {
     super();
   }
 }
@@ -113,7 +176,7 @@ export class CreateProjectCommand extends Command<Project> {
 
 ```ts
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import type { Project } from '../../models';
+import { type IProject, ProjectEntity } from '../../entities';
 import { ProjectsRepository } from '../../repositories';
 import { CreateProjectCommand } from './create-project.command';
 
@@ -121,10 +184,19 @@ import { CreateProjectCommand } from './create-project.command';
 export class CreateProjectHandler implements ICommandHandler<CreateProjectCommand> {
   constructor(private readonly projects: ProjectsRepository) {}
 
-  execute({ data }: CreateProjectCommand): Promise<Project> {
-    return this.projects.create(data);
+  execute({ data }: CreateProjectCommand): Promise<IProject> {
+    return this.projects.create(ProjectEntity.create(data));
   }
 }
+```
+
+A command that changes an existing row loads the entity, calls its methods, and writes it back:
+
+```ts
+const project = await this.projects.findById(id);
+if (!project) throw new NotFoundException(`Project ${id} not found`);
+project.rename(name);
+return this.projects.update(project);
 ```
 
 `commands/index.ts`:
@@ -141,9 +213,9 @@ export const PROJECTS_COMMAND_HANDLERS = [CreateProjectHandler];
 
 ```ts
 import { Query } from '@nestjs/cqrs';
-import type { Project } from '../../models';
+import type { IProject } from '../../entities';
 
-export class GetProjectByIdQuery extends Query<Project> {
+export class GetProjectByIdQuery extends Query<IProject> {
   constructor(public readonly id: string) {
     super();
   }
@@ -153,7 +225,7 @@ export class GetProjectByIdQuery extends Query<Project> {
 ```ts
 import { NotFoundException } from '@nestjs/common';
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import type { Project } from '../../models';
+import type { IProject } from '../../entities';
 import { ProjectsRepository } from '../../repositories';
 import { GetProjectByIdQuery } from './get-project-by-id.query';
 
@@ -161,7 +233,7 @@ import { GetProjectByIdQuery } from './get-project-by-id.query';
 export class GetProjectByIdHandler implements IQueryHandler<GetProjectByIdQuery> {
   constructor(private readonly projects: ProjectsRepository) {}
 
-  async execute({ id }: GetProjectByIdQuery): Promise<Project> {
+  async execute({ id }: GetProjectByIdQuery): Promise<IProject> {
     const project = await this.projects.findById(id);
     if (!project) throw new NotFoundException(`Project ${id} not found`);
     return project;
@@ -177,7 +249,7 @@ export class GetProjectByIdHandler implements IQueryHandler<GetProjectByIdQuery>
 import { Controller } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { contract, type RouteInput, type RouteOutput } from '@app/contracts';
-import { Contract, Input } from '../../../common/contract';
+import { Contract, Input } from '@/common/contract';
 import { CreateProjectCommand } from '../commands';
 import { GetProjectByIdQuery } from '../queries';
 
@@ -234,14 +306,14 @@ export class ProjectsModule {}
 // Never export repositories or handlers.
 export { ProjectsModule } from './projects.module';
 export { GetProjectByIdQuery } from './queries';
-export type { Project } from './models';
+export type { IProject } from './entities';
 ```
 
 ## Using another module (cross-module)
 
 ```ts
 import { QueryBus } from '@nestjs/cqrs';
-import { GetUserByIdQuery } from '../../../users'; // the module's index.ts only
+import { GetUserByIdQuery } from '@/modules/users'; // the module's index.ts only
 
 constructor(private readonly queryBus: QueryBus) {}
 

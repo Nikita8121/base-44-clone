@@ -8,7 +8,7 @@ export const FileStatusSchema = z.enum(['PENDING', 'UPLOADED']);
 export type FileStatus = z.infer<typeof FileStatusSchema>;
 
 export const FileSchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
   key: z.string(),
   filename: z.string(),
   contentType: z.string(),
@@ -26,36 +26,39 @@ export const CreateUploadSchema = z.object({
 });
 export type CreateUpload = z.infer<typeof CreateUploadSchema>;
 
+/** Every route of this contract starts with this path. */
+const BASE_PATH = '/files';
+
 export const filesContract = defineContract({
   /** Creates a PENDING file record and returns a presigned PUT url. */
   createUpload: defineRoute({
     method: 'POST',
-    path: '/files',
+    path: BASE_PATH,
     body: CreateUploadSchema,
     response: z.object({ file: FileSchema, uploadUrl: z.url() }),
   }),
   /** Call after the client PUT the bytes to `uploadUrl`; verifies the object exists. */
   completeUpload: defineRoute({
     method: 'POST',
-    path: '/files/:id/complete',
+    path: `${BASE_PATH}/:id/complete`,
     params: IdParamsSchema,
     response: FileSchema,
     status: 200,
   }),
   list: defineRoute({
     method: 'GET',
-    path: '/files',
+    path: BASE_PATH,
     response: z.array(FileSchema),
   }),
   getDownloadUrl: defineRoute({
     method: 'GET',
-    path: '/files/:id/download-url',
+    path: `${BASE_PATH}/:id/download-url`,
     params: IdParamsSchema,
     response: z.object({ url: z.url() }),
   }),
   remove: defineRoute({
     method: 'DELETE',
-    path: '/files/:id',
+    path: `${BASE_PATH}/:id`,
     params: IdParamsSchema,
     response: OkSchema,
   }),

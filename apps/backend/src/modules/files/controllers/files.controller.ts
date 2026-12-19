@@ -1,7 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { contract, type RouteInput, type RouteOutput } from '@app/contracts';
-import { Contract, Input } from '../../../common/contract';
+import { Contract, Input } from '@/common/contract';
 import { CompleteFileUploadCommand, CreateFileUploadCommand, DeleteFileCommand } from '../commands';
 import { GetFileDownloadUrlQuery, ListFilesQuery } from '../queries';
 

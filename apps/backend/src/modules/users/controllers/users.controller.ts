@@ -1,18 +1,15 @@
 import { Controller } from '@nestjs/common';
-import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { QueryBus } from '@nestjs/cqrs';
 import { contract, type RouteInput, type RouteOutput } from '@app/contracts';
-import { Contract, Input } from '../../../common/contract';
-import { CreateUserCommand } from '../commands';
+import { Contract, Input } from '@/common/contract';
 import { GetUserByIdQuery, ListUsersQuery } from '../queries';
 
 const c = contract.users;
 
+// Users are created by sign-up (auth module), so there is no create route.
 @Controller()
 export class UsersController {
-  constructor(
-    private readonly commandBus: CommandBus,
-    private readonly queryBus: QueryBus,
-  ) {}
+  constructor(private readonly queryBus: QueryBus) {}
 
   @Contract(c.list)
   list(): Promise<RouteOutput<typeof c.list>> {
@@ -24,10 +21,5 @@ export class UsersController {
     @Input() { params }: RouteInput<typeof c.getById>,
   ): Promise<RouteOutput<typeof c.getById>> {
     return this.queryBus.execute(new GetUserByIdQuery(params.id));
-  }
-
-  @Contract(c.create)
-  create(@Input() { body }: RouteInput<typeof c.create>): Promise<RouteOutput<typeof c.create>> {
-    return this.commandBus.execute(new CreateUserCommand(body));
   }
 }

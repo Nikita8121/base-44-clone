@@ -18,8 +18,8 @@ const noGeneratedPrisma = {
 };
 const noPrismaServiceOutsideRepositories = {
   group: ['**/infra/prisma'],
-  importNames: ['PrismaService'],
-  message: 'Only repositories may use PrismaService. Go through the module repository.',
+  importNames: ['PrismaService', 'PrismaTx'],
+  message: 'Only repositories may use PrismaService / PrismaTx. Go through the module repository.',
 };
 const nestRouteDecorators = {
   name: '@nestjs/common',

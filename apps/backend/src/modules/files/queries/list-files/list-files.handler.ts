@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import type { FileRecord } from '../../models';
+import type { IFile } from '../../entities';
 import { FilesRepository } from '../../repositories';
 import { ListFilesQuery } from './list-files.query';
 
@@ -7,7 +7,7 @@ import { ListFilesQuery } from './list-files.query';
 export class ListFilesHandler implements IQueryHandler<ListFilesQuery> {
   constructor(private readonly files: FilesRepository) {}
 
-  execute(): Promise<FileRecord[]> {
+  execute(): Promise<IFile[]> {
     return this.files.findUploaded();
   }
 }

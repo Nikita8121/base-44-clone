@@ -1,8 +1,8 @@
 import { Command } from '@nestjs/cqrs';
-import type { FileRecord } from '../../models';
+import type { IFile } from '../../entities';
 
 /** Called after the browser PUT the bytes; verifies the object exists in S3. */
-export class CompleteFileUploadCommand extends Command<FileRecord> {
+export class CompleteFileUploadCommand extends Command<IFile> {
   constructor(public readonly id: string) {
     super();
   }

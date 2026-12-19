@@ -14,19 +14,24 @@ paths:
 - One file per domain: `src/<domain>.ts`, which exports its schemas, their inferred types and a `<domain>Contract`:
 
   ```ts
-  export const UserSchema = z.object({ id: z.string(), email: z.email(), createdAt: DateSchema });
+  export const UserSchema = z.object({ id: z.uuid(), email: z.email(), createdAt: DateSchema });
   export type User = z.infer<typeof UserSchema>;
+
+  /** Every route of this contract starts with this path. */
+  const BASE_PATH = '/users';
 
   export const usersContract = defineContract({
     getById: defineRoute({
       method: 'GET',
-      path: '/users/:id',
+      path: `${BASE_PATH}/:id`,
       params: IdParamsSchema,
       response: UserSchema,
     }),
   });
   ```
 
+- Each file has a private `BASE_PATH` constant; every `path` is `BASE_PATH` or starts with `` `${BASE_PATH}/…` ``.
+- IDs are UUIDs: `z.uuid()` (`IdParamsSchema` for `:id`).
 - Register the domain in `src/index.ts` (`export * from './<domain>'` and add it to `contract`).
 - Naming: schemas `XSchema`, types `X`, request bodies `CreateXSchema` / `UpdateXSchema`, contract keys are verbs (`list`, `getById`, `create`, `update`, `remove`).
 - `params`, `query` and `body` are Zod schemas. Query values arrive as strings, so use `z.coerce` for numbers and booleans.

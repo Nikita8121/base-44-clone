@@ -12,9 +12,9 @@ pnpm + Turborepo monorepo: NestJS 12 API (CQRS, Prisma 7, Postgres, S3/MinIO) ·
 
 ```
 apps/backend/src/
-  infra/        config, cqrs, prisma, storage — technical services, no business logic
-  common/       @Contract/@Input decorators, exception filter
-  modules/<x>/  features: controllers/ models/ repositories/ commands/ queries/ + index.ts
+  infra/        config, cqrs, prisma, transactions, crypto, storage — technical services, no business logic
+  common/       @Contract/@Input, @Public/@CurrentUser decorators, exception filter
+  modules/<x>/  features: controllers/ entities/ repositories/ commands/ queries/ + index.ts
 packages/contracts/   Zod schemas + route contracts shared by backend and web
 apps/web/src/         FSD: app/ → pages/ → (features/ → entities/) → shared/
 ```
@@ -32,11 +32,13 @@ pnpm typecheck && pnpm lint && pnpm build   # run before saying work is done
 
 1. Every HTTP route is defined in `packages/contracts` first; backend and web consume it. Never hand-write paths, DTO classes or fetch calls.
 2. Backend controllers only dispatch to `CommandBus` / `QueryBus`. Business logic lives in command/query handlers.
-3. Only repositories touch the database (`PrismaService`). A repository is private to its module.
+3. Only repositories touch the database (`PrismaTx`). A repository is private to its module.
 4. Other modules / FSD slices are imported only through their `index.ts`.
-5. Write imports without `.js` extensions (SWC adds them at build time).
-6. Keep it simple: no extra layers (domain/application/…), wrappers or abstractions beyond what is described in the rules.
-7. **Transactions are undecided on purpose.** If a feature needs atomic writes across tables, stop and brainstorm the approach with the user before implementing.
+5. Write imports without `.js` extensions (SWC adds them at build time). Leave your module or slice through the `@/` alias (`@/infra/prisma`), never `../../../`.
+6. Keep it simple: no extra layers (domain/application/…), wrappers or abstractions beyond what is described in the rules. Business logic lives in handlers and in the module's entity classes.
+7. **Transactions:** mark the command handler `@Transactional()` (from `infra/prisma`); every repository call inside it, across modules and through the bus, joins the transaction.
+8. **Soft delete only.** Every model has `deletedAt DateTime?`. A Prisma extension turns `delete` into setting `deletedAt` and hides deleted rows from reads, so repositories write plain Prisma.
+9. **Auth:** every route requires a signed-in user unless marked `@Public()`; get the user with `@CurrentUser()` (`common/auth`).
 
 Rules 2–4 are enforced by ESLint (`eslint.config.js`); fix the code, never disable the rule.
 

@@ -3,35 +3,26 @@ import { defineContract, defineRoute } from './core';
 import { DateSchema, IdParamsSchema } from './common';
 
 export const UserSchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
   email: z.email(),
   name: z.string(),
   createdAt: DateSchema,
 });
 export type User = z.infer<typeof UserSchema>;
 
-export const CreateUserSchema = z.object({
-  email: z.email(),
-  name: z.string().trim().min(1).max(100),
-});
-export type CreateUser = z.infer<typeof CreateUserSchema>;
+/** Every route of this contract starts with this path. */
+const BASE_PATH = '/users';
 
 export const usersContract = defineContract({
   list: defineRoute({
     method: 'GET',
-    path: '/users',
+    path: BASE_PATH,
     response: z.array(UserSchema),
   }),
   getById: defineRoute({
     method: 'GET',
-    path: '/users/:id',
+    path: `${BASE_PATH}/:id`,
     params: IdParamsSchema,
-    response: UserSchema,
-  }),
-  create: defineRoute({
-    method: 'POST',
-    path: '/users',
-    body: CreateUserSchema,
     response: UserSchema,
   }),
 });

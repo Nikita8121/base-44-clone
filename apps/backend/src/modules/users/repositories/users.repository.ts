@@ -1,34 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService, type UserModel } from '../../../infra/prisma';
-import type { CreateUserData, User } from '../models';
+import { PrismaTx } from '@/infra/prisma';
+import { UserEntity } from '../entities';
 
+// Soft delete is handled by the Prisma soft-delete extension: `delete` sets
+// `deletedAt`, and reads never see deleted rows.
 @Injectable()
 export class UsersRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly db: PrismaTx) {}
 
-  async findAll(): Promise<User[]> {
-    const rows = await this.prisma.user.findMany({ orderBy: { createdAt: 'desc' } });
-    return rows.map(toUser);
+  async findAll(): Promise<UserEntity[]> {
+    const rows = await this.db.tx.user.findMany({ orderBy: { createdAt: 'desc' } });
+    return rows.map(UserEntity.fromModel);
   }
 
-  async findById(id: string): Promise<User | null> {
-    const row = await this.prisma.user.findUnique({ where: { id } });
-    return row ? toUser(row) : null;
+  async findById(id: string): Promise<UserEntity | null> {
+    const row = await this.db.tx.user.findUnique({ where: { id } });
+    return row ? UserEntity.fromModel(row) : null;
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    const row = await this.prisma.user.findUnique({ where: { email } });
-    return row ? toUser(row) : null;
+  async findByEmail(email: string): Promise<UserEntity | null> {
+    const row = await this.db.tx.user.findFirst({ where: { email } });
+    return row ? UserEntity.fromModel(row) : null;
   }
 
-  async create(data: CreateUserData): Promise<User> {
-    return toUser(await this.prisma.user.create({ data }));
+  async existsByEmail(email: string): Promise<boolean> {
+    return (await this.db.tx.user.count({ where: { email } })) > 0;
+  }
+
+  async create(user: UserEntity): Promise<UserEntity> {
+    return UserEntity.fromModel(await this.db.tx.user.create({ data: user.toModel() }));
+  }
+
+  async update(user: UserEntity): Promise<UserEntity> {
+    const { id, ...data } = user.toModel();
+    return UserEntity.fromModel(await this.db.tx.user.update({ where: { id }, data }));
   }
 }
-
-const toUser = (row: UserModel): User => ({
-  id: row.id,
-  email: row.email,
-  name: row.name,
-  createdAt: row.createdAt,
-});

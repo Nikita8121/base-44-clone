@@ -1,4 +1,7 @@
 {
   "extends": "@app/tsconfig/nest.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  },
   "include": ["src", "prisma.config.ts"]
 }

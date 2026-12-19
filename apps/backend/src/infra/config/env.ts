@@ -11,6 +11,9 @@ export const EnvSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   DATABASE_URL: z.url(),
 
+  // Signs the 30-day access token stored in the `access_token` cookie.
+  JWT_SECRET: z.string().min(32),
+
   S3_ENDPOINT: z.url().optional(),
   S3_REGION: z.string().default('us-east-1'),
   S3_ACCESS_KEY: z.string().min(1),

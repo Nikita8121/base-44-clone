@@ -2,5 +2,5 @@
 // Never export repositories or handlers.
 export { UsersModule } from './users.module';
 export { CreateUserCommand } from './commands';
-export { GetUserByIdQuery } from './queries';
-export type { User } from './models';
+export { GetUserByIdQuery, VerifyCredentialsQuery } from './queries';
+export type { IUser } from './entities';
